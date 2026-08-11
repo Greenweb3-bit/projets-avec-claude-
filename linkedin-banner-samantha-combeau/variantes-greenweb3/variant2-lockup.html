@@ -52,7 +52,12 @@
   .content { position: absolute; left: 330px; top: 0; bottom: 0; right: 90px; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
   .lockup { display: flex; align-items: center; gap: 22px; }
   .lockup img { width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 6px 18px rgba(124,170,122,0.35)); }
-  h1 { font-size: 66px; font-weight: 700; letter-spacing: -2px; line-height: 1; color: #f6f3f0; }
+  h1 {
+    font-size: 66px; font-weight: 700; letter-spacing: -2px; line-height: 1;
+    background: linear-gradient(90deg, #8fcb8c 0%, #8fcb8c 40%, #ffffff 62%, #ffffff 100%);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent; -webkit-text-fill-color: transparent;
+  }
 
 </style></head>
 <body>
