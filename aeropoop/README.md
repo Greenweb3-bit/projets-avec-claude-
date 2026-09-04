@@ -1,4 +1,4 @@
-# AeroPoop 💩
+# AéroCaCa 💩
 
 Application web mobile (PWA) qui te permet d'enregistrer, pour chaque aéroport du monde, que tu y as fait caca.
 

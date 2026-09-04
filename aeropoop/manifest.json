@@ -1,6 +1,6 @@
 {
-  "name": "AeroPoop",
-  "short_name": "AeroPoop",
+  "name": "AéroCaCa",
+  "short_name": "AéroCaCa",
   "description": "Recense tous les aéroports du monde où tu as fait caca.",
   "start_url": "./index.html",
   "scope": "./",
