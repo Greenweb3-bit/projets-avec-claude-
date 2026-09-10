@@ -213,7 +213,10 @@
         </div>
         <div class="entry-date">📅 ${dateStr}</div>
         ${entry.comment ? `<div class="entry-comment">${escapeHTML(entry.comment)}</div>` : ""}
-        <div class="entry-actions"><button data-id="${entry.id}" class="delete-btn">🗑️ Supprimer</button></div>
+        <div class="entry-actions">
+          <button data-id="${entry.id}" class="share-btn">📤 Partager</button>
+          <button data-id="${entry.id}" class="delete-btn">🗑️ Supprimer</button>
+        </div>
       `;
       historyList.appendChild(li);
     });
@@ -224,6 +227,13 @@
         saveEntries(entries);
         renderHistory();
         showToast("Entrée supprimée");
+      });
+    });
+
+    historyList.querySelectorAll(".share-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const entry = entries.find((en) => en.id === btn.dataset.id);
+        if (entry) shareEntry(entry);
       });
     });
   }
@@ -329,6 +339,257 @@
   }
 
   airportFilter.addEventListener("input", renderAirportList);
+
+  // ---------- Partage réseaux sociaux ----------
+  const shareCanvas = document.getElementById("share-canvas");
+  const shareModal = document.getElementById("share-modal");
+  const shareModalPreview = document.getElementById("share-modal-preview");
+  const shareModalClose = document.getElementById("share-modal-close");
+  const shareModalDownload = document.getElementById("share-modal-download");
+  const shareModalFacebook = document.getElementById("share-modal-facebook");
+  let currentShareUrl = null;
+  let currentShareText = "";
+
+  function wrapText(ctx, text, maxWidth) {
+    const words = text.split(/\s+/);
+    const lines = [];
+    let line = "";
+    words.forEach((word) => {
+      const test = line ? line + " " + word : word;
+      if (ctx.measureText(test).width > maxWidth && line) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = test;
+      }
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function drawCardShell(ctx, w, h) {
+    ctx.fillStyle = "#FFF8EF";
+    ctx.fillRect(0, 0, w, h);
+
+    const headerH = 300;
+    const grad = ctx.createLinearGradient(0, 0, w, headerH);
+    grad.addColorStop(0, "#9B5B22");
+    grad.addColorStop(1, "#5A3212");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, headerH);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textAlign = "center";
+    ctx.font = "bold 76px sans-serif";
+    ctx.fillText("AéroCaCa 💩", w / 2, 150);
+    ctx.font = "38px sans-serif";
+    ctx.globalAlpha = 0.9;
+    ctx.fillText("Un aéroport, un caca, un souvenir", w / 2, 210);
+    ctx.globalAlpha = 1;
+
+    return headerH;
+  }
+
+  function drawFooter(ctx, w, h) {
+    ctx.fillStyle = "#8A7862";
+    ctx.textAlign = "center";
+    ctx.font = "28px sans-serif";
+    ctx.fillText("aerocaca — l'appli qui garde le compte ✈️💩", w / 2, h - 50);
+  }
+
+  function generateEntryCard(entry, airport) {
+    const w = shareCanvas.width;
+    const h = shareCanvas.height;
+    const ctx = shareCanvas.getContext("2d");
+    ctx.clearRect(0, 0, w, h);
+    let y = drawCardShell(ctx, w, h);
+
+    y += 120;
+    ctx.fillStyle = "#2B1E14";
+    ctx.textAlign = "center";
+    ctx.font = "bold 110px sans-serif";
+    ctx.fillText(airport ? airport.code : entry.airportCode, w / 2, y);
+
+    y += 65;
+    ctx.font = "44px sans-serif";
+    ctx.fillStyle = "#5A3212";
+    ctx.fillText(airport ? `${airport.city}, ${airport.country}` : "", w / 2, y);
+
+    y += 100;
+    ctx.font = "90px sans-serif";
+    ctx.fillText(STARS[entry.rating] || "", w / 2, y);
+
+    y += 65;
+    ctx.font = "34px sans-serif";
+    ctx.fillStyle = "#8A7862";
+    ctx.fillText(formatDate(entry.date), w / 2, y);
+
+    if (entry.comment) {
+      y += 65;
+      ctx.fillStyle = "#EAF8FF";
+      const boxTop = y;
+      const lines = wrapText(ctx, entry.comment, w - 200);
+      const boxH = 60 + lines.length * 48;
+      roundRect(ctx, 100, boxTop, w - 200, boxH, 20);
+      ctx.fill();
+      ctx.fillStyle = "#2B1E14";
+      ctx.font = "36px sans-serif";
+      let ly = boxTop + 54;
+      lines.forEach((line) => {
+        ctx.fillText(line, w / 2, ly);
+        ly += 48;
+      });
+    }
+
+    drawFooter(ctx, w, h);
+  }
+
+  function generateStatsCard(rankLabel, total, airportCount, countryCount, continentCount, topEntry) {
+    const w = shareCanvas.width;
+    const h = shareCanvas.height;
+    const ctx = shareCanvas.getContext("2d");
+    ctx.clearRect(0, 0, w, h);
+    let y = drawCardShell(ctx, w, h);
+
+    y += 90;
+    ctx.fillStyle = "#2B1E14";
+    ctx.textAlign = "center";
+    ctx.font = "bold 54px sans-serif";
+    wrapText(ctx, rankLabel, w - 160).forEach((line) => {
+      ctx.fillText(line, w / 2, y);
+      y += 64;
+    });
+
+    y += 30;
+    const stats = [
+      [String(total), "cacas au total"],
+      [String(airportCount), "aéroports conquis"],
+      [String(countryCount), "pays visités"],
+      [String(continentCount) + " / 7", "continents"],
+    ];
+    const cols = 2;
+    const cellW = (w - 200) / cols;
+    const cellH = 180;
+    stats.forEach(([num, label], i) => {
+      const cx = 100 + cellW * (i % cols) + cellW / 2;
+      const cy = y + Math.floor(i / cols) * cellH;
+      ctx.fillStyle = "#FFFFFF";
+      roundRect(ctx, cx - cellW / 2 + 15, cy, cellW - 30, cellH - 24, 20);
+      ctx.fill();
+      ctx.fillStyle = "#5A3212";
+      ctx.font = "bold 72px sans-serif";
+      ctx.fillText(num, cx, cy + 90);
+      ctx.fillStyle = "#8A7862";
+      ctx.font = "30px sans-serif";
+      ctx.fillText(label, cx, cy + 140);
+    });
+
+    if (topEntry) {
+      y += cellH * 2 + 50;
+      ctx.fillStyle = "#8A7862";
+      ctx.font = "32px sans-serif";
+      ctx.fillText(`Aéroport favori : ${topEntry}`, w / 2, y);
+    }
+
+    drawFooter(ctx, w, h);
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  async function shareGeneratedCard(text, filename) {
+    shareCanvas.toBlob(async (blob) => {
+      if (!blob) return;
+      const file = new File([blob], filename, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: "AéroCaCa", text });
+          return;
+        } catch (e) {
+          // annulé ou échoué : on retombe sur la modale
+        }
+      }
+      openShareModal(blob, text);
+    }, "image/png", 0.95);
+  }
+
+  function openShareModal(blob, text) {
+    if (currentShareUrl) URL.revokeObjectURL(currentShareUrl);
+    currentShareUrl = URL.createObjectURL(blob);
+    currentShareText = text;
+    shareModalPreview.src = currentShareUrl;
+    shareModal.hidden = false;
+  }
+
+  function closeShareModal() {
+    shareModal.hidden = true;
+  }
+
+  shareModalClose.addEventListener("click", closeShareModal);
+  shareModal.addEventListener("click", (e) => {
+    if (e.target === shareModal) closeShareModal();
+  });
+
+  shareModalDownload.addEventListener("click", () => {
+    if (!currentShareUrl) return;
+    const a = document.createElement("a");
+    a.href = currentShareUrl;
+    a.download = "aerocaca.png";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+
+  shareModalFacebook.addEventListener("click", () => {
+    const url = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(location.href) + "&quote=" + encodeURIComponent(currentShareText);
+    window.open(url, "_blank", "noopener,noreferrer");
+  });
+
+  function shareEntry(entry) {
+    const airport = AIRPORTS_BY_CODE[entry.airportCode];
+    generateEntryCard(entry, airport);
+    const text = `💩 J'ai fait caca à ${airport ? airport.city + " (" + airport.code + ")" : entry.airportCode} ! Note : ${STARS[entry.rating] || ""} — via AéroCaCa`;
+    shareGeneratedCard(text, `aerocaca-${entry.airportCode}.png`);
+  }
+
+  document.getElementById("share-stats-btn").addEventListener("click", () => {
+    const total = entries.length;
+    const airportCodes = new Set(entries.map((e) => e.airportCode));
+    const countries = new Set();
+    const continents = new Set();
+    airportCodes.forEach((code) => {
+      const a = AIRPORTS_BY_CODE[code];
+      if (a) {
+        countries.add(a.country);
+        continents.add(a.continent);
+      }
+    });
+
+    if (total === 0) {
+      showToast("Ajoute au moins un dépôt avant de partager 💩");
+      return;
+    }
+
+    let rank = RANKS[0].label;
+    for (const r of RANKS) if (total >= r.min) rank = r.label;
+
+    const counts = {};
+    entries.forEach((e) => { counts[e.airportCode] = (counts[e.airportCode] || 0) + 1; });
+    const topCode = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+    const topAirport = topCode ? AIRPORTS_BY_CODE[topCode[0]] : null;
+    const topLabel = topAirport ? `${topAirport.code} — ${topAirport.city}` : null;
+
+    generateStatsCard(rank, total, airportCodes.size, countries.size, continents.size, topLabel);
+    const text = `🏆 Mon rang AéroCaCa : ${rank} — ${total} dépôts dans ${airportCodes.size} aéroports et ${countries.size} pays !`;
+    shareGeneratedCard(text, "aerocaca-stats.png");
+  });
 
   // ---------- Service worker (mode hors-ligne) ----------
   if ("serviceWorker" in navigator) {

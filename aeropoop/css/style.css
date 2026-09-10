@@ -324,15 +324,25 @@ textarea {
 
 .entry-actions {
   margin-top: 8px;
-  text-align: right;
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
 }
 
 .entry-actions button {
   background: none;
   border: none;
-  color: var(--danger);
   font-size: 0.8rem;
   cursor: pointer;
+}
+
+.entry-actions .delete-btn {
+  color: var(--danger);
+}
+
+.entry-actions .share-btn {
+  color: var(--brown-mid);
+  font-weight: 600;
 }
 
 .empty-state {
@@ -379,7 +389,24 @@ textarea {
   text-align: center;
   font-weight: 700;
   box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+
+.btn-share-block {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid var(--brown-mid);
+  border-radius: 12px;
+  background: white;
+  color: var(--brown-mid);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
   margin-bottom: 20px;
+}
+
+.btn-share-block:active {
+  transform: scale(0.98);
 }
 
 .top-list {
@@ -439,4 +466,81 @@ textarea {
 @keyframes toastIn {
   from { opacity: 0; transform: translate(-50%, 10px); }
   to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.share-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(43, 30, 20, 0.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+  padding: 0;
+}
+
+.share-modal[hidden] {
+  display: none;
+}
+
+.share-modal-card {
+  background: white;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 20px 20px 0 0;
+  padding: 18px 18px calc(20px + env(safe-area-inset-bottom));
+  box-shadow: var(--shadow);
+  position: relative;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.share-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--cream);
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.share-modal-preview {
+  width: 100%;
+  border-radius: 14px;
+  display: block;
+  margin: 10px 0 12px;
+  box-shadow: var(--shadow);
+}
+
+.share-modal-hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 0 0 14px;
+  text-align: center;
+}
+
+.share-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-secondary {
+  padding: 13px;
+  border: none;
+  border-radius: 12px;
+  background: #1877F2;
+  color: white;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-secondary:active {
+  transform: scale(0.98);
 }

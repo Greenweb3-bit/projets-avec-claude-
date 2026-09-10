@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <title>AéroCaCa 💩</title>
 <meta name="description" content="Recense tous les aéroports du monde où tu as fait caca. L'appli indispensable du voyageur assidu." />
+<meta property="og:title" content="AéroCaCa 💩" />
+<meta property="og:description" content="Un aéroport, un caca, un souvenir. Découvre l'appli qui recense tes exploits aux quatre coins du monde." />
+<meta property="og:image" content="icons/icon-512.png" />
+<meta property="og:type" content="website" />
 <meta name="theme-color" content="#5A3212" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icons/icon-192.png" type="image/png" />
@@ -108,6 +112,7 @@
 
     <h3>Rang mondial</h3>
     <div id="rank-badge" class="rank-badge">Débutant du PQ 🧻</div>
+    <button type="button" id="share-stats-btn" class="btn-share-block">📤 Partager mes exploits</button>
 
     <h3>Top aéroports</h3>
     <ol id="top-airports" class="top-list"></ol>
@@ -126,6 +131,20 @@
 </main>
 
 <div id="toast" class="toast" hidden></div>
+
+<div id="share-modal" class="share-modal" hidden>
+  <div class="share-modal-card">
+    <button type="button" id="share-modal-close" class="share-modal-close" aria-label="Fermer">✕</button>
+    <img id="share-modal-preview" class="share-modal-preview" alt="Carte à partager" />
+    <p class="share-modal-hint">Instagram ne permet pas la publication directe depuis un site. Télécharge l'image puis poste-la, ou partage-la sur Facebook.</p>
+    <div class="share-modal-actions">
+      <button type="button" id="share-modal-download" class="btn-primary">⬇️ Télécharger l'image</button>
+      <button type="button" id="share-modal-facebook" class="btn-secondary">📘 Partager sur Facebook</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="share-canvas" width="1080" height="1150" hidden></canvas>
 
 <script src="js/airports.js"></script>
 <script src="js/app.js"></script>
