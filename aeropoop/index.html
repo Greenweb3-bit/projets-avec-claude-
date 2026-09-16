@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>AéroCaCa 💩</title>
+<meta name="description" content="Recense tous les aéroports du monde où tu as fait caca. L'appli indispensable du voyageur assidu." />
+<meta property="og:title" content="AéroCaCa 💩" />
+<meta property="og:description" content="Un aéroport, un caca, un souvenir. Découvre l'appli qui recense tes exploits aux quatre coins du monde." />
+<meta property="og:image" content="icons/icon-512.png" />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#5A3212" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" type="image/png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="AéroCaCa" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <span class="logo">💩</span>
+    <div class="title-block">
+      <h1>AéroCaCa</h1>
+      <p class="tagline">Un aéroport, un caca, un souvenir</p>
+    </div>
+    <button type="button" id="sync-open-btn" class="sync-header-btn" aria-label="Synchronisation">
+      <span id="sync-status-dot" class="sync-status-dot"></span>⚙️
+    </button>
+  </div>
+</header>
+
+<nav class="tabbar" aria-label="Navigation principale">
+  <button class="tab-btn active" data-tab="ajouter">
+    <span class="tab-icon">➕</span><span>Ajouter</span>
+  </button>
+  <button class="tab-btn" data-tab="historique">
+    <span class="tab-icon">📜</span><span>Historique</span>
+  </button>
+  <button class="tab-btn" data-tab="stats">
+    <span class="tab-icon">🏆</span><span>Stats</span>
+  </button>
+  <button class="tab-btn" data-tab="carte">
+    <span class="tab-icon">🗺️</span><span>Aéroports</span>
+  </button>
+</nav>
+
+<main id="main">
+
+  <!-- ONGLET AJOUTER -->
+  <section id="tab-ajouter" class="tab-panel active">
+    <form id="form-ajout" autocomplete="off">
+      <label for="airport-search">Aéroport</label>
+      <div class="autocomplete-wrap">
+        <input type="text" id="airport-search" placeholder="Rechercher un aéroport (nom, ville, code IATA)..." />
+        <input type="hidden" id="airport-code" />
+        <ul id="airport-results" class="autocomplete-list" hidden></ul>
+      </div>
+      <div id="selected-airport" class="selected-airport" hidden></div>
+
+      <label for="rating">Qualité de la mission 💩</label>
+      <div class="rating-picker" id="rating-picker" role="radiogroup" aria-label="Note">
+        <button type="button" class="rating-btn" data-value="1">💩</button>
+        <button type="button" class="rating-btn" data-value="2">💩💩</button>
+        <button type="button" class="rating-btn" data-value="3">💩💩💩</button>
+        <button type="button" class="rating-btn" data-value="4">💩💩💩💩</button>
+        <button type="button" class="rating-btn" data-value="5">💩💩💩💩💩</button>
+      </div>
+      <input type="hidden" id="rating-value" value="0" />
+
+      <label for="date">Date</label>
+      <input type="date" id="date" required />
+
+      <label for="comment">Commentaire (optionnel)</label>
+      <textarea id="comment" rows="3" placeholder="Papier toilette correct, urgence de dernière minute avant embarquement..."></textarea>
+
+      <button type="submit" class="btn-primary">Valider le dépôt 💩</button>
+    </form>
+  </section>
+
+  <!-- ONGLET HISTORIQUE -->
+  <section id="tab-historique" class="tab-panel">
+    <div class="section-header">
+      <h2>Historique</h2>
+      <input type="search" id="history-filter" placeholder="Filtrer par aéroport, ville, pays..." />
+    </div>
+    <ul id="history-list" class="entry-list"></ul>
+    <p id="history-empty" class="empty-state" hidden>Aucun caca enregistré pour l'instant. Va remédier à ça ✈️💩</p>
+  </section>
+
+  <!-- ONGLET STATS -->
+  <section id="tab-stats" class="tab-panel">
+    <h2>Tes exploits</h2>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-number" id="stat-total">0</span>
+        <span class="stat-label">Cacas au total</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-airports">0</span>
+        <span class="stat-label">Aéroports conquis</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-countries">0</span>
+        <span class="stat-label">Pays visités</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-continents">0</span>
+        <span class="stat-label">Continents / 7</span>
+      </div>
+    </div>
+
+    <h3>Rang mondial</h3>
+    <div id="rank-badge" class="rank-badge">Débutant du PQ 🧻</div>
+    <button type="button" id="share-stats-btn" class="btn-share-block">📤 Partager mes exploits</button>
+
+    <h3>Top aéroports</h3>
+    <ol id="top-airports" class="top-list"></ol>
+    <p id="stats-empty" class="empty-state" hidden>Pas encore de statistiques. Commence par ajouter un dépôt !</p>
+  </section>
+
+  <!-- ONGLET AEROPORTS -->
+  <section id="tab-carte" class="tab-panel">
+    <div class="section-header">
+      <h2>Tous les aéroports</h2>
+      <input type="search" id="airport-filter" placeholder="Rechercher un aéroport..." />
+    </div>
+    <ul id="airport-full-list" class="entry-list"></ul>
+  </section>
+
+</main>
+
+<div id="toast" class="toast" hidden></div>
+
+<div id="sync-modal" class="share-modal" hidden>
+  <div class="share-modal-card">
+    <button type="button" id="sync-modal-close" class="share-modal-close" aria-label="Fermer">✕</button>
+    <h3 class="sync-modal-title">🔄 Synchronisation</h3>
+    <p class="share-modal-hint">Ton historique est lié à ce code, pas à cet appareil ni à cette adresse. Note-le pour le retrouver ailleurs, après une mise à jour de l'appli ou sur un autre téléphone.</p>
+
+    <div class="sync-code-block">
+      <span id="sync-code-display" class="sync-code-display">••••••••</span>
+      <button type="button" id="sync-copy-btn" class="sync-copy-btn">📋 Copier</button>
+    </div>
+    <p id="sync-status-text" class="sync-status-text">⏳ Synchronisation...</p>
+
+    <div class="sync-restore-block">
+      <label for="sync-restore-input">Utiliser un autre code</label>
+      <div class="sync-restore-row">
+        <input type="text" id="sync-restore-input" placeholder="Ex : AB12CD34" maxlength="32" autocapitalize="characters" />
+        <button type="button" id="sync-restore-btn" class="btn-secondary">Restaurer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="share-modal" class="share-modal" hidden>
+  <div class="share-modal-card">
+    <button type="button" id="share-modal-close" class="share-modal-close" aria-label="Fermer">✕</button>
+    <img id="share-modal-preview" class="share-modal-preview" alt="Carte à partager" />
+    <p class="share-modal-hint">Instagram ne permet pas la publication directe depuis un site. Télécharge l'image puis poste-la, ou partage-la sur Facebook.</p>
+    <div class="share-modal-actions">
+      <button type="button" id="share-modal-download" class="btn-primary">⬇️ Télécharger l'image</button>
+      <button type="button" id="share-modal-facebook" class="btn-secondary">📘 Partager sur Facebook</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="share-canvas" width="1080" height="1150" hidden></canvas>
+
+<script src="js/airports.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
