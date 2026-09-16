@@ -20,6 +20,99 @@
 
   let entries = loadEntries();
 
+  // ---------- Synchronisation cloud ----------
+  const SYNC_CODE_KEY = "aerocaca_sync_code";
+
+  function generateSyncCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sans caractères ambigus
+    let code = "";
+    for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+  }
+
+  let syncCode = localStorage.getItem(SYNC_CODE_KEY);
+  if (!syncCode) {
+    syncCode = generateSyncCode();
+    localStorage.setItem(SYNC_CODE_KEY, syncCode);
+  }
+
+  const syncStatusDot = document.getElementById("sync-status-dot");
+  const syncStatusText = document.getElementById("sync-status-text");
+  const syncCodeDisplay = document.getElementById("sync-code-display");
+
+  const SYNC_MESSAGES = {
+    syncing: "⏳ Synchronisation...",
+    synced: "✅ Synchronisé avec le cloud",
+    offline: "📴 Pas de connexion au cloud — tes données restent en local",
+    error: "⚠️ Synchronisation impossible pour le moment",
+  };
+
+  function setSyncStatus(status) {
+    if (syncStatusDot) syncStatusDot.className = "sync-status-dot " + status;
+    if (syncStatusText) syncStatusText.textContent = SYNC_MESSAGES[status] || "";
+  }
+
+  function mergeEntries(a, b) {
+    const map = new Map();
+    [...a, ...b].forEach((e) => map.set(e.id, e));
+    return Array.from(map.values());
+  }
+
+  async function pullFromCloud(code) {
+    try {
+      const res = await fetch(`/api/sync?code=${encodeURIComponent(code)}`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return Array.isArray(data.entries) ? data.entries : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function pushToCloud(list) {
+    try {
+      const res = await fetch("/api/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: syncCode, entries: list }),
+      });
+      setSyncStatus(res.ok ? "synced" : "error");
+    } catch (e) {
+      setSyncStatus("offline");
+    }
+  }
+
+  async function initSync() {
+    if (syncCodeDisplay) syncCodeDisplay.textContent = syncCode;
+    setSyncStatus("syncing");
+    const cloudEntries = await pullFromCloud(syncCode);
+    if (cloudEntries === null) {
+      setSyncStatus("offline");
+      return;
+    }
+    if (cloudEntries.length > 0) {
+      entries = mergeEntries(entries, cloudEntries);
+      saveEntries(entries);
+      renderHistory();
+      renderStats();
+    }
+    await pushToCloud(entries);
+  }
+
+  async function switchSyncCode(newCode) {
+    syncCode = newCode;
+    localStorage.setItem(SYNC_CODE_KEY, syncCode);
+    if (syncCodeDisplay) syncCodeDisplay.textContent = syncCode;
+    setSyncStatus("syncing");
+    const cloudEntries = await pullFromCloud(syncCode);
+    entries = cloudEntries || [];
+    saveEntries(entries);
+    renderHistory();
+    renderStats();
+    setSyncStatus(cloudEntries === null ? "offline" : "synced");
+    showToast(cloudEntries === null ? "Impossible de joindre le cloud" : "Historique restauré 🔄");
+  }
+
   // ---------- Navigation par onglets ----------
   const tabButtons = document.querySelectorAll(".tab-btn");
   const tabPanels = document.querySelectorAll(".tab-panel");
@@ -142,6 +235,7 @@
 
     entries.unshift(entry);
     saveEntries(entries);
+    pushToCloud(entries);
 
     form.reset();
     dateInput.value = new Date().toISOString().slice(0, 10);
@@ -225,6 +319,7 @@
       btn.addEventListener("click", () => {
         entries = entries.filter((en) => en.id !== btn.dataset.id);
         saveEntries(entries);
+        pushToCloud(entries);
         renderHistory();
         showToast("Entrée supprimée");
       });
@@ -591,6 +686,43 @@
     shareGeneratedCard(text, "aerocaca-stats.png");
   });
 
+  // ---------- Modale de synchronisation ----------
+  const syncOpenBtn = document.getElementById("sync-open-btn");
+  const syncModal = document.getElementById("sync-modal");
+  const syncModalClose = document.getElementById("sync-modal-close");
+  const syncCopyBtn = document.getElementById("sync-copy-btn");
+  const syncRestoreInput = document.getElementById("sync-restore-input");
+  const syncRestoreBtn = document.getElementById("sync-restore-btn");
+
+  syncOpenBtn.addEventListener("click", () => {
+    syncModal.hidden = false;
+  });
+  syncModalClose.addEventListener("click", () => {
+    syncModal.hidden = true;
+  });
+  syncModal.addEventListener("click", (e) => {
+    if (e.target === syncModal) syncModal.hidden = true;
+  });
+
+  syncCopyBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(syncCode);
+      showToast("Code copié 📋");
+    } catch (e) {
+      showToast("Copie impossible, note le code à la main");
+    }
+  });
+
+  syncRestoreBtn.addEventListener("click", () => {
+    const value = syncRestoreInput.value.trim().toUpperCase();
+    if (!/^[A-Z0-9]{4,32}$/.test(value)) {
+      showToast("Code invalide (4 à 32 lettres/chiffres)");
+      return;
+    }
+    syncRestoreInput.value = "";
+    switchSyncCode(value);
+  });
+
   // ---------- Service worker (mode hors-ligne) ----------
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
@@ -601,4 +733,5 @@
   // ---------- Init ----------
   renderHistory();
   renderStats();
+  initSync();
 })();

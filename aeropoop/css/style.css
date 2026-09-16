@@ -48,6 +48,41 @@ body {
   margin: 0 auto;
 }
 
+.title-block {
+  flex: 1;
+}
+
+.sync-header-btn {
+  position: relative;
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 1.1rem;
+  color: white;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sync-status-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ccc;
+}
+
+.sync-status-dot.synced { background: #4caf50; }
+.sync-status-dot.syncing { background: #f5a623; animation: pulse 1s infinite; }
+.sync-status-dot.error { background: #c0392b; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
 .logo {
   font-size: 2.2rem;
   line-height: 1;
@@ -543,4 +578,68 @@ textarea {
 
 .btn-secondary:active {
   transform: scale(0.98);
+}
+
+.sync-modal-title {
+  margin: 8px 0 6px;
+  text-align: center;
+}
+
+.sync-code-block {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--cream);
+  border: 2px dashed var(--brown-light);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 12px 0 8px;
+}
+
+.sync-code-display {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--brown-dark);
+  font-family: "SFMono-Regular", Consolas, monospace;
+}
+
+.sync-copy-btn {
+  background: none;
+  border: 1px solid var(--brown-mid);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  color: var(--brown-mid);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sync-status-text {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 4px 0 18px;
+}
+
+.sync-restore-block {
+  border-top: 1px solid #ecdfcb;
+  padding-top: 14px;
+}
+
+.sync-restore-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.sync-restore-row input {
+  flex: 1;
+  text-transform: uppercase;
+}
+
+.sync-restore-row .btn-secondary {
+  padding: 0 16px;
+  flex-shrink: 0;
 }

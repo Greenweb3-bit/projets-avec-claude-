@@ -27,6 +27,9 @@
       <h1>AéroCaCa</h1>
       <p class="tagline">Un aéroport, un caca, un souvenir</p>
     </div>
+    <button type="button" id="sync-open-btn" class="sync-header-btn" aria-label="Synchronisation">
+      <span id="sync-status-dot" class="sync-status-dot"></span>⚙️
+    </button>
   </div>
 </header>
 
@@ -131,6 +134,28 @@
 </main>
 
 <div id="toast" class="toast" hidden></div>
+
+<div id="sync-modal" class="share-modal" hidden>
+  <div class="share-modal-card">
+    <button type="button" id="sync-modal-close" class="share-modal-close" aria-label="Fermer">✕</button>
+    <h3 class="sync-modal-title">🔄 Synchronisation</h3>
+    <p class="share-modal-hint">Ton historique est lié à ce code, pas à cet appareil ni à cette adresse. Note-le pour le retrouver ailleurs, après une mise à jour de l'appli ou sur un autre téléphone.</p>
+
+    <div class="sync-code-block">
+      <span id="sync-code-display" class="sync-code-display">••••••••</span>
+      <button type="button" id="sync-copy-btn" class="sync-copy-btn">📋 Copier</button>
+    </div>
+    <p id="sync-status-text" class="sync-status-text">⏳ Synchronisation...</p>
+
+    <div class="sync-restore-block">
+      <label for="sync-restore-input">Utiliser un autre code</label>
+      <div class="sync-restore-row">
+        <input type="text" id="sync-restore-input" placeholder="Ex : AB12CD34" maxlength="32" autocapitalize="characters" />
+        <button type="button" id="sync-restore-btn" class="btn-secondary">Restaurer</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div id="share-modal" class="share-modal" hidden>
   <div class="share-modal-card">

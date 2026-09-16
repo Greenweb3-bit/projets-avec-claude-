@@ -1,4 +1,4 @@
-const CACHE_NAME = "aeropoop-cache-v1";
+const CACHE_NAME = "aeropoop-cache-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -28,6 +28,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  if (new URL(event.request.url).pathname.startsWith("/api/")) return; // jamais de cache pour la sync
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetchPromise = fetch(event.request)
